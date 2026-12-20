@@ -1,3 +1,4 @@
+param([switch]$Background)
 $ErrorActionPreference = 'Stop'
 $name = 'POE2 Item Collector'
 $folder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) "Programs\$name"
@@ -25,7 +26,9 @@ $shortcut.WorkingDirectory = $folder
 $shortcut.IconLocation = "$exe,0"
 $shortcut.Description = 'POE2 Item Collector | Ctrl+C in POE2 | Codex'
 $shortcut.Save()
-$collector = Start-Process -FilePath $exe -ArgumentList '--open' -WorkingDirectory $folder -WindowStyle Hidden -PassThru
+$startOptions = @{ FilePath=$exe; WorkingDirectory=$folder; WindowStyle='Hidden'; PassThru=$true }
+if (!$Background) { $startOptions.ArgumentList = '--open' }
+$collector = Start-Process @startOptions
 Start-Sleep -Milliseconds 1200
 if ($collector.HasExited) { throw "Collector exited with code $($collector.ExitCode)" }
 [PSCustomObject]@{Executable=$exe; Shortcut=$link; ProcessId=$collector.Id; Title=$collector.MainWindowTitle}

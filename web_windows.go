@@ -56,7 +56,7 @@ func (d *desktop) startWeb() error {
 			return
 		}
 		switch r.URL.Path {
-		case "/", "/app.css", "/app.js":
+		case "/", "/app.css", "/app.js", "/profile.mjs":
 			if r.Method != "GET" {
 				http.Error(w, "GET only", 405)
 				return
@@ -66,7 +66,7 @@ func (d *desktop) startWeb() error {
 				path += "index.html"
 			}
 			content, _ := assets.ReadFile(path)
-			w.Header().Set("Content-Type", map[string]string{"/": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/app.css": "text/css; charset=utf-8"}[r.URL.Path])
+			w.Header().Set("Content-Type", map[string]string{"/": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/profile.mjs": "text/javascript; charset=utf-8", "/app.css": "text/css; charset=utf-8"}[r.URL.Path])
 			w.Write(content)
 		case "/api":
 			if r.Method != "POST" || r.Header.Get("Origin") != ui.base || r.Header.Get("X-Collector") != ui.token {

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>POE2 · 裝備管理</title>
 <link rel="stylesheet" href="/app.css">
-<script defer src="/app.js"></script>
+<script type="module" src="/app.js"></script>
 <header><div class="wrap">
  <div class="brand">
   <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#123c37"/><path fill="#69e4c6" d="M7 17 15 8H33L41 17 24 34Z"/><path fill="#259781" d="M7 17H41L24 34Z"/><path fill="#a0f4dc" d="M17 17H31L24 34ZM15 8H33L17 17Z"/><path fill="none" stroke="#f1c979" stroke-width="4" d="M8 28V38H40V28"/></svg>
@@ -17,7 +17,8 @@
  <section class="hero">
   <svg class="pattern" viewBox="0 0 420 170" aria-hidden="true"><g stroke="#95cfbb" fill="none"><path d="M18 170 188 0 358 170M76 170 246 0 416 170M134 170 304 0 420 116M192 170 362 0M250 170 420 0M18 0 188 170 358 0M76 0 246 170 416 0M134 0 304 170 420 54M192 0 362 170M250 0 420 170"/><circle cx="304" cy="85" r="69"/><circle cx="304" cy="85" r="79"/></g></svg>
   <div><div class="eyebrow" id="class"></div><h1 id="build"></h1><div class="meta" id="summary"></div></div>
-  <a class="edit" href="#settings">編輯角色 ↗</a>
+  <div class="actions"><a class="edit" href="#settings">編輯角色 ↗</a>
+    <button id="export">匯出 ChatGPT 提示詞</button></div>
  </section>
  <aside id="pending" hidden></aside>
  <section id="items" hidden>
@@ -37,21 +38,34 @@
   <div id="equipment"></div>
  </section>
  <section id="settings" hidden>
-  <div class="heading"><div><h2>角色與流派設定</h2><p>這些資訊會套用到目前的現裝與後續換裝分析。星號為必填欄位。</p></div></div>
+  <div class="heading"><div><h2>角色與流派設定</h2><p>選擇職業後，會優先列出相關流派。也可以選其他職業常用的流派。星號為必選欄位。</p></div></div>
   <form class="panel" id="profile">
-   <label>職業 *<input name="class" required maxlength="60" placeholder="例：決鬥者"></label>
-   <label>昇華<input name="ascendancy" maxlength="80" placeholder="例：Master at Arms"></label>
-   <label>等級 *<input name="level" type="number" min="1" max="100" required></label>
-   <label>流派名稱 *<input name="build" required maxlength="100" placeholder="例：Eviscerate Low Budget"></label>
-   <label class="wide">主技能與輔助技能<input name="skill" maxlength="350" placeholder="主要輸出、觸發技能、輔助寶石"></label>
-   <label class="full">換裝偏好與必要條件<textarea name="priorities" rows="3" maxlength="1000" placeholder="例：保留核心傳奇、優先補抗性，再提升攻擊速度"></textarea></label>
+   <label>職業 *<select name="class" required></select></label>
+   <label>昇華<select name="ascendancy"></select></label>
+   <label>等級 *<select name="level" required></select></label>
+   <label>流派 *<select name="build" required></select></label>
+   <label class="wide">主技能<select name="skill"></select></label>
+   <label class="full">換裝偏好、輔助技能與必要條件（選填）<textarea name="priorities" rows="3" maxlength="1000" placeholder="例：保留核心傳奇、優先補抗性，再提升攻擊速度"></textarea></label>
    <label class="full">角色面板與其他資訊<textarea name="stats" rows="2" maxlength="1000" placeholder="可填力量、敏捷、智慧、未封頂抗性、生命、精魂或關鍵天賦。不確定可留空。"></textarea></label>
    <div class="full save"><p>保存在本機。分析時會將設定和裝備送交 Codex，請勿填入帳號密碼。</p>
     <button type="submit" class="primary">儲存設定</button></div>
   </form>
  </section>
- <footer><span>POE2 Item Collector · 1.3</span><span>本機管理頁 · AI 建議僅供參考</span></footer>
+ <footer><span>POE2 Item Collector · 1.4</span><span>本機管理頁 · AI 建議僅供參考</span></footer>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog><form method="dialog"><h2 id="question"></h2><p id="hint"></p><div class="actions"><button value="no" autofocus>取消</button><button class="danger" value="yes">確認</button></div></form></dialog>
+<dialog id="confirm"><form method="dialog"><h2 id="question"></h2><p id="hint"></p><div class="actions"><button value="no" autofocus>取消</button><button class="danger" value="yes">確認</button></div></form></dialog>
+<dialog id="preview" aria-labelledby="exportTitle">
+ <h2 id="exportTitle">請 ChatGPT 幫我找升級裝備</h2>
+ <p id="snapshot"></p>
+ <label>購裝總預算<select id="budget">
+  <option>依流派建議，先列低預算方案</option>
+  <option>10 Exalted Orbs</option><option>30 Exalted Orbs</option><option>100 Exalted Orbs</option>
+  <option>1 Divine Orb</option><option>5 Divine Orbs</option><option>10 Divine Orbs</option><option>優先追求效益，不設上限</option>
+ </select></label>
+ <textarea id="promptText" readonly aria-label="提示詞預覽" spellcheck="false"></textarea>
+ <p>僅在本機產生，請先確認內容。複製後到 ChatGPT 貼上即可。</p>
+ <p id="copyStatus" role="status"></p>
+ <div class="actions"><button id="closePrompt">關閉</button><button id="download">下載 .txt</button><button class="primary" id="copyPrompt">複製提示詞</button></div>
+</dialog>
 </html>

@@ -73,4 +73,14 @@ footer{margin:28px 0;color:var(--muted);font-size:12px}
 dialog{padding:24px;width:min(440px,90vw)}
 dialog::backdrop{background:#0c262876}
 dialog .actions{justify-content:end;margin-top:20px}
+.actions{flex-wrap:wrap}
+.hero .actions{justify-content:flex-end}
+#export{background:#ecfaf5;color:#164d43;border-color:#b0e1d0}
+#export:hover{background:#ccf7e7}
+#profile label{min-width:0}
+#preview{width:min(760px,94vw);color:inherit;max-height:92dvh}
+#preview label{margin:16px 0 12px}
+#promptText{width:100%;height:clamp(140px,36dvh,480px);display:block;background:#f7faf9;font-size:14px}
+#copyStatus{color:var(--teal);font-weight:600}
+@media(max-width:720px){.hero .actions{justify-content:start}#preview{padding:16px}}
 @media(max-width:720px){header .wrap{flex-wrap:wrap;padding-top:14px}nav{order:3;width:100%;gap:24px}nav a{padding:14px 0 10px}.hero{padding:20px;align-items:start;flex-direction:column}.edit{padding:4px 9px}.heading{margin-top:22px}.row{padding:14px 12px;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:14px}.row.head,summary.row:after{display:none}.row div{grid-column:1/-1}#profile{grid-template-columns:1fr;padding:16px}.wide{grid-column:span 1}.save{flex-wrap:wrap}.tools{padding:12px}.tools select{max-width:43%}.meta{font-size:13px}footer{flex-wrap:wrap}}

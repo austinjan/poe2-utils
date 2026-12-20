@@ -1,4 +1,4 @@
-"use strict";
+import {fillProfile, promptFor} from "./profile.mjs";
 const $ = id => document.getElementById(id);
 const sections = ["items","gear","settings"];
 const token = location.hash.split("/")[1] || sessionStorage.getItem("key");
@@ -68,7 +68,7 @@ function render(action){
   if(formVersion!==JSON.stringify(p) || action==="profile"){
     const form=$("profile");
     if (!form.dataset.dirty || action==="profile"){
-      for(const [key,value] of Object.entries(p))form.elements.namedItem(key).value=value||"";
+      fillProfile(form,p);
       formVersion=JSON.stringify(p);
       delete form.dataset.dirty;
     }
@@ -90,6 +90,10 @@ function render(action){
     }
   }
   if(version!==state.version) {
+    if($("preview").open){
+      $("preview").close();
+      notify("角色或現裝已變更，請重新匯出");
+    }
     version=state.version;
     const gear=$("equipment");
     gear.replaceChildren();
@@ -144,13 +148,54 @@ function renderRows(){
   }
 }
 function confirmAction(title,hint,action,args={}){
-  const box=document.querySelector("dialog");
+  const box=$("confirm");
   const {batch,version}=state;
   $("question").textContent=title;$("hint").textContent=hint;
   box.returnValue="";
   box.onclose=()=>{if(box.returnValue==="yes")api(action,{...args,batch,version});};
   box.showModal();
 }
+function refreshPrompt(){
+  $("promptText").value=promptFor(state.player,state.slots,state.market,$("budget").value);
+  $("copyStatus").textContent="";
+}
+$("export").onclick=()=>{
+  const p=state.player.profile;
+  if($("profile").dataset.dirty || !p.class || !p.level || !p.build){
+    location.hash="settings";
+    notify("請先儲存角色與流派設定");
+    return;
+  }
+  const count=Object.keys(state.player.gear||{}).length;
+  if(!count){
+    location.hash="gear";
+    notify("請先用 Ctrl+Shift+C 記錄現裝");
+    return;
+  }
+  $("snapshot").textContent=p.build+" · 現裝 "+count+" 件"+(state.pending?" · 尚有 "+state.pending.count+" 件未選位置，不含在本次匯出":"");
+  refreshPrompt();
+  $("preview").showModal();
+};
+$("budget").onchange=refreshPrompt;
+$("closePrompt").onclick=()=>$("preview").close();
+$("copyPrompt").onclick=async()=>{
+  const field=$("promptText");
+  try {
+    await navigator.clipboard.writeText(field.value);
+    $("copyStatus").textContent="已複製，可在 ChatGPT 按 Ctrl+V 貼上。";
+  } catch {
+    field.focus();
+    field.select();
+    $("copyStatus").textContent="瀏覽器未允許直接複製，請按 Ctrl+C 複製已選取的內容。";
+  }
+};
+$("download").onclick=()=>{
+  const link=el("a");
+  link.download="POE2-ChatGPT.txt";
+  link.href=URL.createObjectURL(new Blob(["\ufeff",$("promptText").value],{type:"text/plain;charset=utf-8"}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
 $("profile").oninput=()=>{$("profile").dataset.dirty="yes";};
 $("profile").onsubmit=e=>{
   e.preventDefault();

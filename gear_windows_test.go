@@ -99,7 +99,7 @@ func TestWebRestrictions(t *testing.T) {
 			t.Fatal(res.Status)
 		}
 	}
-	for _, path := range []string{"/", "/app.js", "/app.css"} {
+	for _, path := range []string{"/", "/app.js", "/profile.mjs", "/app.css"} {
 		resp, err := http.Get(d.web.base + path)
 		if err != nil {
 			t.Fatal(err)
