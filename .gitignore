@@ -1,0 +1,15 @@
+.cache/
+dist/
+*.syso
+*.exe
+*.res
+.env
+.env.*
+
+# Local player data, appraisals and batch backups
+角色.json
+估價.md
+items.md
+items.csv
+items.jsonl
+backups/

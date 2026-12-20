@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POE2 · 裝備管理</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+<header><div class="wrap">
+ <div class="brand">
+  <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#123c37"/><path fill="#69e4c6" d="M7 17 15 8H33L41 17 24 34Z"/><path fill="#259781" d="M7 17H41L24 34Z"/><path fill="#a0f4dc" d="M17 17H31L24 34ZM15 8H33L17 17Z"/><path fill="none" stroke="#f1c979" stroke-width="4" d="M8 28V38H40V28"/></svg>
+  <span>POE2 <b>Collector</b></span>
+ </div>
+ <nav><a href="#items">收錄清單</a><a href="#gear">身上裝備</a><a href="#settings">角色與流派</a></nav>
+ <small id="status" role="status">連線中</small>
+</div></header>
+<main class="wrap" hidden>
+ <section class="hero">
+  <svg class="pattern" viewBox="0 0 420 170" aria-hidden="true"><g stroke="#95cfbb" fill="none"><path d="M18 170 188 0 358 170M76 170 246 0 416 170M134 170 304 0 420 116M192 170 362 0M250 170 420 0M18 0 188 170 358 0M76 0 246 170 416 0M134 0 304 170 420 54M192 0 362 170M250 0 420 170"/><circle cx="304" cy="85" r="69"/><circle cx="304" cy="85" r="79"/></g></svg>
+  <div><div class="eyebrow" id="class"></div><h1 id="build"></h1><div class="meta" id="summary"></div></div>
+  <a class="edit" href="#settings">編輯角色 ↗</a>
+ </section>
+ <aside id="pending" hidden></aside>
+ <section id="items" hidden>
+  <div class="heading"><div><h2>收錄清單 <span id="count"></span></h2><p id="progress"></p></div>
+   <div class="actions"><button id="clean">Clean · 清空</button><button class="primary" id="compare">換裝分析</button></div>
+  </div>
+  <div class="panel">
+   <div class="tools"><input id="query" type="search" placeholder="搜尋裝備名稱、基底或詞綴" aria-label="搜尋裝備">
+    <select id="filter" aria-label="篩選裝備"><option value="">全部裝備</option><option>值得賣</option><option>不建議賣</option><option>待查</option><option>建議更換</option><option>有條件更換</option><option>待重算</option><option>處理中</option></select>
+   </div>
+   <div id="list"></div>
+  </div>
+ </section>
+ <section id="gear" hidden>
+  <div class="heading"><div><h2>身上裝備</h2><p>遊戲中指向現裝按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>。多個位置可用時，請在這裡選擇。</p></div>
+  <button id="next"></button></div>
+  <div id="equipment"></div>
+ </section>
+ <section id="settings" hidden>
+  <div class="heading"><div><h2>角色與流派設定</h2><p>這些資訊會套用到目前的現裝與後續換裝分析。星號為必填欄位。</p></div></div>
+  <form class="panel" id="profile">
+   <label>職業 *<input name="class" required maxlength="60" placeholder="例：決鬥者"></label>
+   <label>昇華<input name="ascendancy" maxlength="80" placeholder="例：Master at Arms"></label>
+   <label>等級 *<input name="level" type="number" min="1" max="100" required></label>
+   <label>流派名稱 *<input name="build" required maxlength="100" placeholder="例：Eviscerate Low Budget"></label>
+   <label class="wide">主技能與輔助技能<input name="skill" maxlength="350" placeholder="主要輸出、觸發技能、輔助寶石"></label>
+   <label class="full">換裝偏好與必要條件<textarea name="priorities" rows="3" maxlength="1000" placeholder="例：保留核心傳奇、優先補抗性，再提升攻擊速度"></textarea></label>
+   <label class="full">角色面板與其他資訊<textarea name="stats" rows="2" maxlength="1000" placeholder="可填力量、敏捷、智慧、未封頂抗性、生命、精魂或關鍵天賦。不確定可留空。"></textarea></label>
+   <div class="full save"><p>保存在本機。分析時會將設定和裝備送交 Codex，請勿填入帳號密碼。</p>
+    <button type="submit" class="primary">儲存設定</button></div>
+  </form>
+ </section>
+ <footer><span>POE2 Item Collector · 1.3</span><span>本機管理頁 · AI 建議僅供參考</span></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog><form method="dialog"><h2 id="question"></h2><p id="hint"></p><div class="actions"><button value="no" autofocus>取消</button><button class="danger" value="yes">確認</button></div></form></dialog>
+</html>
